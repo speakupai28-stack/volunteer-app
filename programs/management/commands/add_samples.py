@@ -7,7 +7,7 @@ from programs.models import Interest, Program
 
 INTERESTS = {
     "animals": "Animals", "arts": "Arts and culture", "environment": "Environment",
-    "need": "People in need", "health": "Health", "kids": "Helping kids",
+    "need": "Helping people in need", "health": "Health", "kids": "Helping kids",
     "seniors": "Seniors", "sports": "Sports", "tech": "Technology",
     "cooking": "Cooking", "gaming": "Gaming", "history": "History", "languages": "Languages",
     "making": "Building things", "music": "Music", "outdoors": "Outdoors", "photo": "Photo and film",

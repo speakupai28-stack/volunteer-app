@@ -53,7 +53,7 @@ button:active, .button:active { transform: translateY(1px); }
 .street legend { position: relative; z-index: 1; margin: 0 auto 1.5rem; padding: 0 1rem; font-size: clamp(1.25rem, 5.4vw, 1.5rem); line-height: 1.3; text-wrap: balance; }
 .street small { display: block; font-family: system-ui, sans-serif; font-size: 1rem; font-weight: 400; }
 .plots {
-  --tall: 9.5rem; --walk: 4.5rem;
+  --tall: 9.5rem; --walk: 5.3rem;
   position: relative; z-index: 0; display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: calc(var(--tall) + var(--walk));
   padding-inline: max(.5rem, (100% - 76rem) / 2);
   background: repeating-linear-gradient(transparent 0 calc(var(--tall) - 1.1rem), var(--grass) 0 var(--tall), var(--kerb) 0 calc(var(--tall) + 3px), var(--pavement) 0 calc(var(--tall) + var(--walk) - 5px), var(--kerb) 0 calc(var(--tall) + var(--walk)));
@@ -65,7 +65,7 @@ button:active, .button:active { transform: translateY(1px); }
 .building svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; transition: transform .2s; }
 /* The soft shadow where a building meets the ground. */
 .building::after, .front::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: .05rem; width: min(96%, 9.5rem); height: .8rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(22 48 38 / .5), rgb(22 48 38 / .28) 60%, transparent); }
-.sign { display: grid; place-items: center; height: 2.9rem; margin: .7rem .25rem 0; padding: 0 .3rem; background: #fff; border: 1px solid var(--edge-strong); border-radius: .6rem; font-weight: 600; font-size: 1rem; line-height: 1.15; transition: background .15s, color .15s; }
+.sign { display: grid; place-items: center; height: 3.7rem; margin: .7rem .25rem 0; padding: 0 .3rem; background: #fff; border: 1px solid var(--edge-strong); border-radius: .6rem; font-weight: 600; font-size: 1rem; line-height: 1.15; transition: background .15s, color .15s; }
 .plot:hover .building svg { transform: scale(1.05); }
 .plot:hover .sign { background: var(--main-pale); }
 .win { fill: #c3dce9; transition: fill .2s; }
@@ -239,7 +239,7 @@ button:active, .button:active { transform: translateY(1px); }
   .clouds i:nth-child(1) { top: .5rem; left: -4rem; } .clouds i:nth-child(2) { top: 14rem; right: -4rem; } .clouds i:nth-child(3) { display: none; }
 }
 @media (max-width: 600px) {
-  .plots { --tall: 6.4rem; --walk: 4.1rem; grid-template-columns: repeat(3, 1fr); }
+  .plots { --tall: 6.4rem; --walk: 4.9rem; grid-template-columns: repeat(3, 1fr); }
   .plots::before { top: calc(var(--tall) - 10rem); height: 9.1rem; }
   .hero { padding-top: 1.75rem; }
   .sign { margin-inline: .15rem; padding: 0 .1rem; font-size: min(1rem, 4.3vw); }
