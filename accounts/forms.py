@@ -26,7 +26,7 @@ class DetailsForm(forms.ModelForm):
     )
     city = forms.ChoiceField(label="Where do you want to help?", choices=[("", "Anywhere")] + Program.City.choices, required=False)
     interests = forms.ModelMultipleChoiceField(
-        label="What do you care about?",
+        label="What are you most interested in?",
         queryset=Interest.objects.all(),
         to_field_name="slug",
         widget=forms.CheckboxSelectMultiple,

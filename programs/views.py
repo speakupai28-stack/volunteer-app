@@ -52,14 +52,14 @@ def program_list(request):
         programs = programs.filter(city=city)
 
     # Any building they tapped counts as a match, and so does what they typed for "Other".
-    cares_about = Q()
+    interested_in = Q()
     if interests:
-        cares_about |= Q(interests__in=interests)
+        interested_in |= Q(interests__in=interests)
     if typed:
         for field in ["name", "organization", "summary", "description", "interests__name"]:
-            cares_about |= Q(**{f"{field}__icontains": typed})
-    if cares_about:
-        programs = programs.filter(cares_about).distinct()
+            interested_in |= Q(**{f"{field}__icontains": typed})
+    if interested_in:
+        programs = programs.filter(interested_in).distinct()
 
     programs = put_best_first(programs, interests, typed, age)
 

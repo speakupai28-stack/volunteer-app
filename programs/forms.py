@@ -7,7 +7,7 @@ class FilterForm(forms.Form):
     """What a student picks on the first slide. Every field is optional."""
 
     interest = forms.ModelMultipleChoiceField(
-        label="What do you care about?",
+        label="What are you most interested in?",
         queryset=Interest.objects.all(),
         to_field_name="slug",
         widget=forms.CheckboxSelectMultiple,
@@ -18,7 +18,7 @@ class FilterForm(forms.Form):
         label="What else do you like?",
         max_length=80,
         required=False,
-        widget=forms.TextInput(attrs={"placeholder": "Try “soccer” or “reading”"}),
+        widget=forms.TextInput(attrs={"placeholder": "Try “soccer” or “chess”"}),
     )
     age = forms.TypedChoiceField(
         label="How old are you?",

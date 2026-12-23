@@ -50,6 +50,15 @@ class Program(models.Model):
         SHORE = "shore", "Lighthouse"
         LIBRARY = "library", "Library"
         VAN = "van", "Delivery van"
+        COOKING = "cooking", "Restaurant"
+        GAMING = "gaming", "Arcade"
+        HISTORY = "history", "Castle"
+        LANGUAGES = "languages", "Globe building"
+        MAKING = "making", "Workshop"
+        MUSIC = "music", "Concert stage"
+        OUTDOORS = "outdoors", "Tent"
+        PHOTO = "photo", "Camera building"
+        SCIENCE = "science", "Observatory"
 
     name = models.CharField(max_length=120)
     organization = models.CharField(max_length=120)

@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils import timezone
 
@@ -75,8 +76,8 @@ class FindingProgramsTests(TestCase):
     def test_samples_are_labelled_and_removable(self):
         call_command("add_samples", verbosity=0)
         call_command("add_samples", verbosity=0)
-        self.assertEqual(Program.objects.count(), 10)
-        self.assertContains(self.client.get("/"), "Sample, not a real program", count=10)
+        self.assertEqual(Program.objects.count(), 18)
+        self.assertContains(self.client.get("/"), "Sample, not a real program", count=18)
         make("Real")
         call_command("add_samples", "--remove", verbosity=0)
         self.assertEqual(self.names(), {"Real"})
@@ -137,3 +138,11 @@ class PlacesPageTests(TestCase):
         self.assertEqual(Program.objects.get().drawing, "food")
         program.picture = "garden"
         self.assertEqual(program.drawing, "garden")
+
+    def test_every_interest_has_a_place_and_a_picture(self):
+        call_command("add_samples", verbosity=0)
+        for interest in Interest.objects.exclude(pk__in=[self.arts.pk, self.food.pk]):
+            page = self.client.get("/", {"interest": interest.slug})
+            self.assertTrue(page.context["programs"], interest.name)
+            picture = render_to_string("programs/building.svg", {"slug": interest.slug})
+            self.assertNotEqual(picture, render_to_string("programs/building.svg", {"slug": "nothing"}), interest.name)
