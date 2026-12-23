@@ -1,0 +1,18 @@
+{# The next thing a student can do with a place. Needs: program, place (or nothing), next. #}
+<form class="steps" method="post" action="{% url 'move' program.pk %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% if not place %}
+  <button name="step" value="saved"{% if program.apply_url %} class="second"{% endif %}>Save to my list</button>
+  <button name="step" value="applied" class="plain">I already applied</button>
+  {% elif place.step == "saved" %}
+  <button name="step" value="applied"{% if program.apply_url %} class="second"{% endif %}>I applied</button>
+  <button name="step" value="remove" class="plain">Take off my list</button>
+  {% elif place.step == "applied" %}
+  <button name="step" value="joined">They said yes!</button>
+  <button name="step" value="remove" class="plain">Didn't work out</button>
+  <button name="step" value="saved" class="plain">Undo</button>
+  {% else %}
+  <a class="button" href="{% url 'hours' %}?program={{ program.pk }}">Log a shift</a>
+  <button name="step" value="applied" class="plain">Undo</button>
+  {% endif %}
+</form>

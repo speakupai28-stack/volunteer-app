@@ -1,0 +1,15 @@
+{% extends "programs/base.html" %}
+{% block title %}Sign up | Volunteer App{% endblock %}
+{% block content %}
+<div class="scene short"></div>
+<section class="sheet">
+  <h1>Save your picks</h1>
+  <p>Make a free account and your town will remember you.</p>
+  <form method="post" class="lines" novalidate>
+    {% include "accounts/fields.html" %}
+    <p class="notice">We use this to match you with places. Only you and our team can see it, and you can delete it any time.</p>
+    <button type="submit">Make my account</button>
+  </form>
+  <p>Already have an account? <a href="{% url 'login' %}{% if after %}?next={{ after|urlencode }}{% endif %}">Log in</a></p>
+</section>
+{% endblock %}

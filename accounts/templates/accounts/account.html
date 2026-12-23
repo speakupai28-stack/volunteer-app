@@ -1,0 +1,14 @@
+{% extends "programs/base.html" %}
+{% block title %}My account | Volunteer App{% endblock %}
+{% block content %}
+<div class="scene short"></div>
+<section class="sheet">
+  <h1>My account</h1>
+  <p>Only you and our team can see this.</p>
+  <form method="post" class="lines" novalidate>
+    {% include "accounts/fields.html" %}
+    <button type="submit">Save changes</button>
+  </form>
+  <p class="links"><a href="{% url 'password_change' %}">Change my password</a> <a href="{% url 'delete_account' %}">Delete my account</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% if program.is_sample %}<p class="checked sample">Sample, not a real program</p>
+{% else %}<p class="checked">Checked {{ program.last_checked|date:"j F Y" }}</p>{% endif %}

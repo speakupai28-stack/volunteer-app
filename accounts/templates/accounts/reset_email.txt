@@ -1,0 +1,7 @@
+{% autoescape off %}Hi {{ user.first_name|default:"there" }},
+
+Open this link to make a new password:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+If you didn't ask for this, you can ignore it. Your password stays the same.
+{% endautoescape %}

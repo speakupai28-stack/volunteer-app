@@ -1,0 +1,94 @@
+{% extends "programs/base.html" %}
+{% block title %}Find a place that takes you | Volunteer App{% endblock %}
+{% block content %}
+<div id="slides">
+
+{# Slide 1: the student picks. #}
+<form id="pick" class="slide" method="get" action="{% url 'program_list' %}" autocomplete="off"{% if on_places %} hidden{% endif %}>
+  {% if user.is_authenticated %}<input type="hidden" name="picked" value="1">{% endif %}
+  <section class="hero">
+    <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Find a place that takes you</h1>
+    <fieldset class="street">
+      <legend>{{ form.interest.label }} <small>Tap as many as you like</small></legend>
+      <div class="plots">
+        {% for choice in form.interest %}
+        <label class="plot">
+          {{ choice.tag }}
+          <span class="building">{% include "programs/building.svg" with slug=choice.data.value|stringformat:"s" %}</span>
+          <span class="sign">{{ choice.choice_label }}</span>
+        </label>
+        {% endfor %}
+        <label class="plot plot-other">
+          {{ form.other }}
+          <span class="building">{% include "programs/building.svg" with slug="other" %}</span>
+          <span class="sign">{{ form.other.label }}</span>
+        </label>
+      </div>
+      <div class="road" aria-hidden="true"><i class="bus"></i></div>
+      <div class="other-box"><label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>{{ form.q }}</div>
+    </fieldset>
+  </section>
+
+  <div class="panel">
+    <fieldset class="chips">
+      <legend>{{ form.age.label }}</legend>
+      <div>{% for choice in form.age %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="where">
+      <legend>{{ form.city.label }}</legend>
+      <details class="picker">
+        <summary><span>{{ city_label }}</span></summary>
+        <div class="options">
+          {% for choice in form.city %}<label class="option" style="--i: {{ forloop.counter0 }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+        </div>
+      </details>
+    </fieldset>
+    <button type="submit" name="show" value="places">{% if programs %}Show my {{ programs|length }} place{{ programs|length|pluralize }}{% else %}Show my places{% endif %}</button>
+  </div>
+</form>
+
+{# Slide 2: the places that match. #}
+<section id="places" class="slide"{% if not on_places %} hidden{% endif %}>
+  <div class="scene">
+  <p class="back"><a href="{% url 'program_list' %}{% if picks %}?{{ picks }}{% endif %}">Change my picks</a></p>
+  <h1 tabindex="-1">{% if not programs %}No match yet{% elif filtered %}We found {{ programs|length }} place{{ programs|length|pluralize }} for you{% else %}Here are all {{ programs|length }} places{% endif %}</h1>
+  {% if picked %}<ul class="picked" aria-label="Your picks">{% for pick in picked %}<li>{{ pick }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% if programs %}
+  <ul class="cards">
+    {% for program in programs %}
+    <li class="card" data-interest="{{ program.interests.all.0.slug }}"{% if forloop.counter > first_shown %} hidden{% endif %}>
+      <div class="front">{% include "programs/building.svg" with slug=program.drawing %}<span class="age">{{ program.min_age }}+</span></div>
+      <div class="save" id="save-{{ program.pk }}">
+        {% if program.step == "applied" or program.step == "joined" %}<span class="saved">{{ program.step|capfirst }}</span>
+        {% elif not user.is_authenticated %}<a href="{% url 'sign_up' %}?next={{ here|urlencode:'' }}{% if picks %}&amp;{{ picks }}{% endif %}" aria-label="Sign up to save {{ program.name }}">Save</a>
+        {% elif program.can_save or program.step %}
+        <form method="post" action="{% url 'move' program.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}">
+          <input type="hidden" name="step" value="{% if program.step %}remove{% else %}saved{% endif %}">
+          {% if program.step %}<button class="on" aria-label="Take {{ program.name }} off my list">Saved ✓</button>{% else %}<button aria-label="Save {{ program.name }}">Save</button>{% endif %}
+        </form>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <h2><a href="{{ program.get_absolute_url }}{% if picks or forloop.counter > 6 %}?{{ picks }}{% if forloop.counter > 6 %}{% if picks %}&amp;{% endif %}all=1{% endif %}{% endif %}">{{ program.name }}</a></h2>
+        <p class="org">{{ program.organization }}</p>
+        {% if program.reason %}<p class="reason">{{ program.reason }}</p>{% endif %}
+        <p>{{ program.summary }}</p>
+        <p class="facts">{{ program.get_city_display }}{% if program.area %}, {{ program.area }}{% endif %}<br>{{ program.time_commitment }}</p>
+        {% include "programs/checked.html" %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if waiting %}<p class="more"><a class="button second" href="{{ here }}&amp;all=1">Show {{ waiting }} more place{{ waiting|pluralize }}</a></p>{% endif %}
+  {% else %}
+  <div class="empty">
+    <p>{% if typed %}We don't have anything for “{{ typed }}” yet. Try a different word, or tap another building.{% else %}Tap another building, or look anywhere instead of one city.{% endif %}</p>
+    <a class="button" href="{% url 'program_list' %}?show=places">See every place</a>
+  </div>
+  {% endif %}
+</section>
+
+</div>
+{% endblock %}

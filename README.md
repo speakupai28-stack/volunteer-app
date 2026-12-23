@@ -1,0 +1,47 @@
+# Volunteer App
+
+Helps students find volunteer programs that accept their age. The plan is in the Obsidian vault.
+
+## Start the website
+    cd ~/volunteer-app
+    .venv/bin/python manage.py runserver
+
+Then open http://127.0.0.1:8000. Press Control + C to stop it.
+
+## Add and check programs
+Make your own admin login once (it asks for an email and password), then go to http://127.0.0.1:8000/admin.
+
+    .venv/bin/python manage.py createsuperuser
+
+## Other commands
+- Run the tests: `.venv/bin/python manage.py test`
+- Add the sample programs: `.venv/bin/python manage.py add_samples`
+- Remove them: `.venv/bin/python manage.py add_samples --remove`
+- Copy the latest code into the Obsidian vault: `.venv/bin/python update_vault.py`
+
+## Save points (Git)
+Git keeps a history of the code on this computer. It does not save the accounts or the secret key.
+
+- See what changed since the last save point: `git status`
+- Make a save point: `git add -A`, then `git commit -m "What changed"`
+- See all save points: `git log --oneline`
+
+## Where things are
+- `programs/models.py`: what we store about a program
+- `programs/views.py`: which programs a student gets to see
+- `programs/templates/`: the pages (HTML)
+- `programs/static/programs/style.css`: how they look (CSS)
+- `programs/admin.py`: the private page for checking programs
+- `accounts/`: sign-up, login and My account
+- `mylist/`: My list and My hours. Sign in, mark a program as joined, and choose Log a shift to record pending hours.
+
+## Forgot password
+Emails aren't really sent yet. The reset link is printed in the terminal where the website is running.
+
+## Before this goes online
+This is set up for one computer only. It still needs:
+- a newer Python and Django, DEBUG turned off, HTTPS, and a real database
+- a real email service, so forgot-password links arrive
+- a limit on wrong password tries
+- the `?v=` in `base.html` changed, so browsers can remember the styles between visits
+- a privacy policy linked from sign-up, and a named privacy officer

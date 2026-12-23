@@ -1,0 +1,10 @@
+<div class="line{% if field.errors %} wrong{% endif %}">
+  {% if field.name == "interests" %}
+  <fieldset class="chips"><legend>{{ field.label }}</legend><div>{% for choice in field %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  {% else %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="hint">{{ field.help_text|safe }}</div>{% endif %}
+  {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+</div>

@@ -1,0 +1,24 @@
+{% extends "programs/base.html" %}
+{% block title %}{{ heading }} | Volunteer App{% endblock %}
+{% block content %}
+<div class="scene short"></div>
+<section class="sheet">
+  {% if validlink is False %}
+  <h1>This link doesn't work anymore</h1>
+  <p>It may be old or already used. <a href="{% url 'password_reset' %}">Get a new link</a></p>
+  {% else %}
+  <h1>{{ heading }}</h1>
+  {% if text %}<p>{{ text }}</p>{% endif %}
+  {% if form %}
+  <form method="post" class="lines" novalidate>
+    {% include "accounts/fields.html" %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit"{% if danger %} class="danger"{% endif %}>{{ button }}</button>
+  </form>
+  {% endif %}
+  {% if is_login %}<p class="links"><a href="{% url 'password_reset' %}">Forgot your password?</a> <a href="{% url 'sign_up' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Make an account</a></p>
+  {% elif offer_login %}<a class="button" href="{% url 'login' %}">Log in</a>
+  {% elif user.is_authenticated %}<p><a href="{% url 'account' %}">Back to my account</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

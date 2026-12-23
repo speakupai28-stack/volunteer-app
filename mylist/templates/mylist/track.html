@@ -1,0 +1,5 @@
+<ol class="track" aria-label="Where you are">
+  <li class="done">Saved</li>
+  <li{% if place.step != "saved" %} class="done"{% endif %}>Applied</li>
+  <li{% if place.step == "joined" %} class="done"{% endif %}>Joined</li>
+</ol>

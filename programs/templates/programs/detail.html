@@ -1,0 +1,44 @@
+{% extends "programs/base.html" %}
+{% block title %}{{ program.name }} | Volunteer App{% endblock %}
+{% block content %}
+<div class="scene short"></div>
+<article class="detail" data-interest="{{ program.interests.all.0.slug }}">
+  <div class="front">{% include "programs/building.svg" with slug=program.drawing %}<span class="age">{{ program.min_age }}+</span></div>
+  <p>{% if from_list %}<a href="{% url 'my_list' %}">Back to my list</a>{% else %}<a href="{% url 'program_list' %}?{{ back }}">Back to my places</a>{% endif %}</p>
+  <h1>{{ program.name }}</h1>
+  <p class="org">{{ program.organization }}</p>
+  {% include "programs/checked.html" %}
+  <h2>What you'll do</h2>
+  <p>{{ program.description }}</p>
+  <h2>Where and when</h2>
+  <p>{{ program.get_city_display }}{% if program.area %}, {{ program.area }}{% endif %}<br>{{ program.time_commitment }}</p>
+  <h2>What you need</h2>
+  <ul class="needs">
+    <li{% if user.profile and not too_young %} class="met"{% endif %}>Be {{ program.min_age }} or older{% if user.profile and not too_young %} (that's you){% endif %}</li>
+    {% if program.needs_parent_consent %}<li>A parent or guardian's permission</li>{% endif %}
+    {% if program.needs_record_check %}<li>A record check</li>{% endif %}
+    {% if program.needs_training %}<li>Training before you start</li>{% endif %}
+  </ul>
+  <section id="next" class="next{% if place.step == "joined" %} joined{% endif %}">
+    {% if too_young and not place %}
+    <h2>Not yet</h2>
+    <p>This place takes people {{ program.min_age }} and older. <a href="{% url 'program_list' %}">Find one that takes you now</a></p>
+    {% else %}
+    <h2>{% if not place %}Like this place?{% elif place.step == "saved" %}It's on your list{% elif place.step == "applied" %}Fingers crossed!{% else %}You're in!{% endif %}</h2>
+    {% if place %}{% include "mylist/track.html" %}{% endif %}
+    {% if place.step == "applied" %}<p>{{ program.organization }} decides who joins. Tell us when you hear back.</p>
+    {% elif place.step == "joined" %}<p>{{ program.organization }} is lucky to have you.</p>{% endif %}
+    {% if not place or place.step == "saved" %}
+      {% if program.apply_url %}
+      <p>Apply on their website. {{ program.organization }} decides who joins.</p>
+      <p><a class="button" href="{{ program.apply_url }}" target="_blank" rel="noopener noreferrer">Open their form</a></p>
+      {% elif program.is_sample %}<p class="notice">This is a sample, so there's no form to open. You can still try the buttons.</p>
+      {% else %}<p>We're still adding how to apply. Save it and check back soon.</p>{% endif %}
+    {% endif %}
+    {% if user.is_authenticated %}{% include "mylist/buttons.html" %}
+    {% else %}<p><a href="{% url 'sign_up' %}?next={{ request.path|urlencode }}">Sign up to save this place</a> or <a href="{% url 'login' %}?next={{ request.path|urlencode }}">log in</a></p>{% endif %}
+    {% endif %}
+  </section>
+</article>
+{% endblock %}
+{% block footer %}<footer>If something feels unsafe while you're volunteering, tell an adult you trust. In an emergency, call 911.</footer>{% endblock %}

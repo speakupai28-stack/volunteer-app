@@ -1,0 +1,127 @@
+"""Takes a student's request and picks what to send back (see Request-response cycle)."""
+from django.db.models import Q
+from django.http import QueryDict
+from django.shortcuts import get_object_or_404, render
+
+from mylist.models import ListedPlace
+from mylist.views import too_young
+
+from .forms import FilterForm
+from .models import Program
+
+
+FIRST_SHOWN = 6  # The rest wait behind a button, so the page isn't overwhelming.
+
+
+def put_best_first(programs, interests, typed, age):
+    """Adds the reason each place fits, then puts the ones matching the most picks on top."""
+    slugs = {interest.slug for interest in interests or []}
+    for program in programs:
+        program.matches = [interest.name for interest in program.interests.all() if interest.slug in slugs]
+        text = [program.name, program.organization, program.summary, program.description]
+        text += [interest.name for interest in program.interests.all()]
+        if typed and any(typed.lower() in part.lower() for part in text):
+            program.matches.append(f"“{typed}”")
+        if program.matches:
+            program.reason = "Because you picked " + ", ".join(program.matches)
+        else:
+            program.reason = f"Open to you at {age}" if age and age < 19 else ""
+    return sorted(programs, key=lambda program: -len(program.matches))
+
+
+def program_list(request):
+    # A logged-in student starts with the picks from their profile.
+    profile = getattr(request.user, "profile", None) if request.user.is_authenticated else None
+    data = request.GET
+    if profile and not data:
+        data = QueryDict(mutable=True)
+        data.setlist("interest", [interest.slug for interest in profile.interests.all()])
+        data["city"] = profile.city
+        data["age"] = str(min(profile.age, 19))
+    form = FilterForm(data)
+    form.is_valid()  # A filter that makes no sense is left out instead of causing an error.
+    chosen = form.cleaned_data
+    interests, age, city = chosen.get("interest"), chosen.get("age"), chosen.get("city")
+    typed = chosen.get("q") if chosen.get("other") else ""
+
+    programs = Program.objects.public().prefetch_related("interests")
+    if age:
+        # Our promise: places that take you. Programs for older students are left out.
+        programs = programs.filter(min_age__lte=age)
+    if city:
+        programs = programs.filter(city=city)
+
+    # Any building they tapped counts as a match, and so does what they typed for "Other".
+    cares_about = Q()
+    if interests:
+        cares_about |= Q(interests__in=interests)
+    if typed:
+        for field in ["name", "organization", "summary", "description", "interests__name"]:
+            cares_about |= Q(**{f"{field}__icontains": typed})
+    if cares_about:
+        programs = programs.filter(cares_about).distinct()
+
+    programs = put_best_first(programs, interests, typed, age)
+
+    picks = data.copy()
+    picks.pop("show", None)
+    picks.pop("all", None)
+    show_all = "all" in request.GET
+    # Where the Save buttons come back to.
+    here = picks.copy()
+    here["show"] = "places"
+    if show_all:
+        here["all"] = "1"
+    city_label = dict(form.fields["city"].choices)[city or ""]
+    picked = [interest.name for interest in interests or []]
+    if typed:
+        picked.append(f"“{typed}”")
+    if age:
+        picked.append("Age 19+" if age == 19 else f"Age {age}")
+    if city:
+        picked.append(city_label)
+    steps = {}
+    if request.user.is_authenticated:
+        steps = dict(ListedPlace.objects.filter(user=request.user).values_list("program_id", "step"))
+    for program in programs:
+        program.step = steps.get(program.pk, "")
+        program.can_save = not too_young(request.user, program)
+    return render(
+        request,
+        "programs/list.html",
+        {
+            "form": form,
+            "programs": programs,
+            "typed": typed,
+            "filtered": bool(interests or typed or age or city),
+            "city_label": city_label,
+            "picked": picked,
+            "first_shown": len(programs) if show_all else FIRST_SHOWN,
+            "waiting": 0 if show_all else max(len(programs) - FIRST_SHOWN, 0),
+            "here": f"{request.path}?{here.urlencode()}",
+            "picks": picks.urlencode(),
+            "on_places": request.GET.get("show") == "places",
+        },
+    )
+
+
+def program_detail(request, pk):
+    program = get_object_or_404(Program.objects.public().prefetch_related("interests"), pk=pk)
+    back = request.GET.copy()
+    back.pop("from", None)
+    back["show"] = "places"
+    place = None
+    if request.user.is_authenticated:
+        place = ListedPlace.objects.filter(user=request.user, program=program).first()
+    return render(
+        request,
+        "programs/detail.html",
+        {
+            "program": program,
+            "back": back.urlencode(),
+            "from_list": request.GET.get("from") == "list",
+            "place": place,
+            "too_young": too_young(request.user, program),
+            "next": request.get_full_path() + "#next",
+        },
+    )

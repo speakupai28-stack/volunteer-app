@@ -1,0 +1,35 @@
+{% extends "programs/base.html" %}
+{% block title %}My hours | Volunteer App{% endblock %}
+{% block content %}
+<div class="scene"><h1 class="wide">My hours</h1></div>
+<div class="journal">
+  <section class="journal-panel">
+    <h2>Log a shift</h2>
+    {% if has_programs %}
+    <form method="post">
+      {% csrf_token %}{{ form.submission }}
+      {% if form.submission.errors %}<p class="error">Reload this page and try saving again.</p>{% endif %}
+      <div class="lines">{% for field in form.visible_fields %}{% include "accounts/field.html" %}{% endfor %}</div>
+      <button>Save shift</button>
+    </form>
+    {% else %}
+    <p>Once you mark a program as joined in My list, you can record your first shift here.</p>
+    <a class="button" href="{% url 'my_list' %}">Open my list</a>
+    {% endif %}
+  </section>
+  <section class="journal-panel">
+    <h2>Shift history</h2>
+    <p class="hours-total"><strong>{{ pending|floatformat:"-2" }}</strong> pending hours</p>
+    {% for shift in shifts %}
+    <article class="shift-entry">
+      <div><time datetime="{{ shift.date|date:'Y-m-d' }}">{{ shift.date|date:"M j, Y" }}</time> · {{ shift.hours|floatformat:"-2" }} h</div>
+      <h3>{{ shift.program_name }}</h3>
+      <p>{{ shift.description|linebreaksbr }}</p>
+      <span>{{ shift.status|capfirst }}</span>
+    </article>
+    {% empty %}
+    <p>Your saved shifts will appear here. Only confirmed hours count toward your town and school report.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

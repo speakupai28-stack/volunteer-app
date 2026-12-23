@@ -1,0 +1,4 @@
+{% csrf_token %}
+{% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}{% include "accounts/field.html" %}{% endfor %}
