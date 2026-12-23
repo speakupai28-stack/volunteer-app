@@ -54,6 +54,7 @@
   <p class="back"><a href="{% url 'program_list' %}{% if picks %}?{{ picks }}{% endif %}">Change my picks</a></p>
   <h1 tabindex="-1">{% if not programs %}No match yet{% elif filtered %}We found {{ programs|length }} place{{ programs|length|pluralize }} for you{% else %}Here are all {{ programs|length }} places{% endif %}</h1>
   {% if picked %}<ul class="picked" aria-label="Your picks">{% for pick in picked %}<li>{{ pick }}</li>{% endfor %}</ul>{% endif %}
+  {% if missing %}<p class="missing">Nothing for {{ missing|join:" or " }}{% if in_city %} in {{ in_city }}{% endif %} yet.{% if anywhere %} <a href="{% url 'program_list' %}?{{ anywhere }}">Look anywhere</a>{% endif %}</p>{% endif %}
   </div>
   {% if programs %}
   <ul class="cards">

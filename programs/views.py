@@ -29,6 +29,16 @@ def put_best_first(programs, interests, typed, age):
     return sorted(programs, key=lambda program: -len(program.matches))
 
 
+def picks_without_a_place(programs, interests, age, city):
+    """Says so when a pick has nothing here, instead of quietly leaving it out."""
+    found = {interest.pk for program in programs for interest in program.interests.all()}
+    missing = [interest for interest in interests or [] if interest.pk not in found]
+    others = Program.objects.public().filter(interests__in=missing)
+    if age:
+        others = others.filter(min_age__lte=age)
+    return [interest.name for interest in missing], bool(city and missing and others.exists())
+
+
 def program_list(request):
     # A logged-in student starts with the picks from their profile.
     profile = getattr(request.user, "profile", None) if request.user.is_authenticated else None
@@ -62,11 +72,15 @@ def program_list(request):
         programs = programs.filter(interested_in).distinct()
 
     programs = put_best_first(programs, interests, typed, age)
+    missing, found_elsewhere = picks_without_a_place(programs, interests, age, city)
 
     picks = data.copy()
     picks.pop("show", None)
     picks.pop("all", None)
     show_all = "all" in request.GET
+    anywhere = picks.copy()
+    anywhere["city"] = ""
+    anywhere["show"] = "places"
     # Where the Save buttons come back to.
     here = picks.copy()
     here["show"] = "places"
@@ -96,6 +110,9 @@ def program_list(request):
             "filtered": bool(interests or typed or age or city),
             "city_label": city_label,
             "picked": picked,
+            "missing": missing,
+            "anywhere": anywhere.urlencode() if found_elsewhere else "",
+            "in_city": city_label if city else "",
             "first_shown": len(programs) if show_all else FIRST_SHOWN,
             "waiting": 0 if show_all else max(len(programs) - FIRST_SHOWN, 0),
             "here": f"{request.path}?{here.urlencode()}",

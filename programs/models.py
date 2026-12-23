@@ -41,6 +41,7 @@ class Program(models.Model):
         ARTS = "arts", "Theatre tent"
         ENVIRONMENT = "environment", "Treehouse"
         FOOD = "food", "Food shop"
+        NEED = "need", "House with a heart"
         HEALTH = "health", "Clinic"
         KIDS = "kids", "School"
         SENIORS = "seniors", "House"

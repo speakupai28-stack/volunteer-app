@@ -124,7 +124,7 @@ button:active, .button:active { transform: translateY(1px); }
 .front svg { display: block; width: 100%; height: 100%; }
 .front::after { bottom: .1rem; }
 [data-interest="animals"] { --stripe: #fbeedb; } [data-interest="arts"] { --stripe: #ece8fa; }
-[data-interest="environment"] { --stripe: #dcedf6; } [data-interest="food"] { --stripe: #fbf0d6; }
+[data-interest="environment"] { --stripe: #dcedf6; } [data-interest="need"] { --stripe: #fbf0d6; }
 [data-interest="health"] { --stripe: #fbe7e2; } [data-interest="kids"] { --stripe: #e2ecfb; }
 [data-interest="seniors"] { --stripe: #fbebdf; } [data-interest="sports"] { --stripe: #e6f2e0; }
 [data-interest="tech"] { --stripe: #f8f0d8; } [data-interest="cooking"] { --stripe: #fbeedb; }
@@ -153,6 +153,7 @@ button:active, .button:active { transform: translateY(1px); }
 .card .reason { font-weight: 600; color: var(--main); }
 .more { margin: 2rem 1rem 0; text-align: center; }
 .picked { position: relative; z-index: 1; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; width: min(68rem, 100% - 2rem); margin: .9rem auto 0; padding: 0; }
+.missing { position: relative; z-index: 1; width: min(68rem, 100% - 2rem); margin: .9rem auto 0; font-weight: 600; }
 .picked li { padding: .2rem .85rem; font-weight: 600; background: #fff; border-radius: 2rem; }
 
 /* ---------- My list: Saved, Applied, Joined ---------- */

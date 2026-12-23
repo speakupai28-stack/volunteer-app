@@ -76,8 +76,8 @@ class FindingProgramsTests(TestCase):
     def test_samples_are_labelled_and_removable(self):
         call_command("add_samples", verbosity=0)
         call_command("add_samples", verbosity=0)
-        self.assertEqual(Program.objects.count(), 18)
-        self.assertContains(self.client.get("/"), "Sample, not a real program", count=18)
+        self.assertEqual(Program.objects.count(), 22)
+        self.assertContains(self.client.get("/"), "Sample, not a real program", count=22)
         make("Real")
         call_command("add_samples", "--remove", verbosity=0)
         self.assertEqual(self.names(), {"Real"})
@@ -146,3 +146,18 @@ class PlacesPageTests(TestCase):
             self.assertTrue(page.context["programs"], interest.name)
             picture = render_to_string("programs/building.svg", {"slug": interest.slug})
             self.assertNotEqual(picture, render_to_string("programs/building.svg", {"slug": "nothing"}), interest.name)
+
+    def test_says_when_a_pick_has_no_place_in_that_city(self):
+        make("Paint").interests.add(self.arts)
+        make("Cook", city="richmond").interests.add(self.food)
+        page = self.client.get("/", {"interest": ["arts", "food"], "city": "vancouver", "show": "places"})
+        self.assertContains(page, "Nothing for Food in Vancouver yet.")
+        page = self.client.get("/?" + page.context["anywhere"])
+        self.assertEqual({p.name for p in page.context["programs"]}, {"Paint", "Cook"})
+        self.assertNotContains(page, "Nothing for")
+
+    def test_outdoors_and_photo_samples_really_fit(self):
+        call_command("add_samples", verbosity=0)
+        page = self.client.get("/", {"interest": ["outdoors", "photo"], "age": 14, "city": "vancouver"})
+        self.assertEqual([p.name for p in page.context["programs"]][0], "Nature photo walk")
+        self.assertEqual(page.context["missing"], [])
