@@ -76,6 +76,11 @@ class SignUpForm(DetailsForm):
     )
     field_order = ["first_name", "email", "password", "birth_month", "birth_year", "city", "interests"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # We don't ask again: what they tapped in town comes along quietly.
+        self.fields["interests"].widget = forms.MultipleHiddenInput()
+
     def _post_clean(self):
         super()._post_clean()
         if self.cleaned_data.get("password"):

@@ -7,6 +7,8 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 
+from programs.models import Interest
+
 from .forms import AccountForm, DeleteForm, SignUpForm
 from .models import Profile, User
 
@@ -20,7 +22,8 @@ def sign_up(request):
     if not url_has_allowed_host_and_scheme(after, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         after = ""
     # Buildings and city they already picked on the town page come along.
-    picks = {"interests": request.GET.getlist("interest"), "city": request.GET.get("city", "")}
+    tapped = Interest.objects.filter(slug__in=request.GET.getlist("interest"))
+    picks = {"interests": [interest.slug for interest in tapped], "city": request.GET.get("city", "")}
     form = SignUpForm(request.POST or None, initial=picks)
     if request.method == "POST" and form.is_valid():
         user = form.save()

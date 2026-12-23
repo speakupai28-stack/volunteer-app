@@ -23,6 +23,12 @@ class AccountTests(TestCase):
     def join(self, **extra):
         return self.client.post("/sign-up/", self.details(**extra))
 
+    def test_sign_up_keeps_town_picks_without_asking_again(self):
+        page = self.client.get("/sign-up/?interest=arts&interest=made-up")
+        self.assertNotContains(page, "most interested in")
+        self.assertContains(page, '<input type="hidden" name="interests" value="arts"')
+        self.assertNotContains(page, "made-up\"")
+
     def test_sign_up_saves_details_logs_in_and_hides_the_password(self):
         self.assertRedirects(self.join(), "/")
         user = User.objects.get()
