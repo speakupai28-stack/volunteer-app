@@ -2,6 +2,28 @@
 
 Helps students find volunteer programs that accept their age. **New here? Start with the [business overview](BUSINESS_OVERVIEW.md):** what we're building, who it's for and how it makes money.
 
+## Current status of the website
+*Updated 26 December 2026.*
+
+| Part | Status |
+|---|---|
+| Town, finding places, accounts, My list and My hours | Early version works on our own computers, with made-up programs |
+| **Magic house entrance** | Draft, not part of the website yet |
+| Online for everyone | Not yet. See [Before this goes online](#before-this-goes-online) |
+
+### New draft: the magic house
+A possible new front page. Students press the doors of a big house and walk into a library. Each of the 20 books on the shelf is an interest. Press one and it flies to the lectern and opens, and a little house that fits the interest floats out.
+
+| Outside | In the library |
+|---|---|
+| ![A big stone house at night with closed wooden doors](drafts/magic-house-outside.jpg) | ![A library shelf of books, with an open book on a lectern and a house shaped like a camera floating above it](drafts/magic-house-library.jpg) |
+
+**Try it:** download [drafts/magic-house.html](drafts/magic-house.html) and open it in a browser while you're online. If you already have the project:
+
+    open ~/volunteer-app/drafts/magic-house.html
+
+**Still to do:** connect the books to real picks ("Show my places" only shows a message for now), add the age and city questions, improve it for phones held sideways, and test it on a real phone and with students.
+
 ## Start the website
     cd ~/volunteer-app
     .venv/bin/python manage.py runserver

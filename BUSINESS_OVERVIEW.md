@@ -21,6 +21,7 @@ BC's Career-Life Connections course asks for at least 30 hours of career-life ex
 | Find places by interest, age and city, with the reason each one fits | Early version built |
 | Save places and track applications | Early version built |
 | Log hours | Early version built |
+| A magic house entrance, where each book is an interest ([see pictures](README.md#current-status-of-the-website)) | Draft built, not on the website yet |
 | Supervisors confirm hours by email | Next |
 | Hours report for school | Planned |
 | A town that grows, private reflections, and saved stories for university applications | Planned |
