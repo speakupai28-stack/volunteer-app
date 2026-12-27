@@ -1,6 +1,6 @@
 # Volunteer App
 
-Helps students find volunteer programs that accept their age. The plan is in the Obsidian vault.
+Helps students find volunteer programs that accept their age. **New here? Start with the [business overview](BUSINESS_OVERVIEW.md):** what we're building, who it's for and how it makes money.
 
 ## Start the website
     cd ~/volunteer-app
