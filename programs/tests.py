@@ -19,7 +19,7 @@ def make(name, **extra):
 
 class FindingProgramsTests(TestCase):
     def names(self, **filters):
-        return {p.name for p in self.client.get("/", filters).context["programs"]}
+        return {p.name for p in self.client.get("/places/", filters).context["programs"]}
 
     def test_age_leaves_out_programs_for_older_students(self):
         make("Thirteen", min_age=13), make("Sixteen", min_age=16)
@@ -45,7 +45,7 @@ class FindingProgramsTests(TestCase):
         self.assertEqual(self.names(interest="arts"), {"Mural"})
         food = Interest.objects.create(name="Food", slug="food")
         make("Kitchen").interests.add(food, art)
-        programs = self.client.get("/", {"interest": ["arts", "food"]}).context["programs"]
+        programs = self.client.get("/places/", {"interest": ["arts", "food"]}).context["programs"]
         self.assertEqual(sorted(p.name for p in programs), ["Kitchen", "Mural"])
         self.assertEqual(self.names(other="on", q="gard"), {"Garden"})
 
@@ -59,10 +59,10 @@ class FindingProgramsTests(TestCase):
 
     def test_going_back_keeps_what_the_student_picked(self):
         program = make("Good")
-        page = self.client.get("/", {"age": 15, "show": "places"})
+        page = self.client.get("/places/", {"age": 15, "show": "places"})
         self.assertContains(page, f'href="{program.get_absolute_url()}?age=15"')
         page = self.client.get(program.get_absolute_url(), {"age": 15})
-        self.assertContains(page, 'href="/?age=15&amp;show=places"')
+        self.assertContains(page, 'href="/places/?age=15&amp;show=places"')
 
     def test_nonsense_filters_do_not_break_the_page(self):
         make("Good")
@@ -77,7 +77,7 @@ class FindingProgramsTests(TestCase):
         call_command("add_samples", verbosity=0)
         call_command("add_samples", verbosity=0)
         self.assertEqual(Program.objects.count(), 22)
-        self.assertContains(self.client.get("/"), "Sample, not a real program", count=22)
+        self.assertContains(self.client.get("/places/"), "Sample, not a real program", count=22)
         make("Real")
         call_command("add_samples", "--remove", verbosity=0)
         self.assertEqual(self.names(), {"Real"})
@@ -97,37 +97,37 @@ class PlacesPageTests(TestCase):
     def test_best_matches_come_first_with_the_reason(self):
         make("A one").interests.add(self.arts)
         make("B both").interests.add(self.arts, self.food)
-        page = self.client.get("/", {"interest": ["arts", "food"], "show": "places"})
+        page = self.client.get("/places/", {"interest": ["arts", "food"], "show": "places"})
         self.assertEqual([p.name for p in page.context["programs"]], ["B both", "A one"])
         self.assertContains(page, "Because you picked Arts, Food")
-        page = self.client.get("/", {"other": "on", "q": "<b>one", "age": 16, "city": "vancouver", "show": "places"})
+        page = self.client.get("/places/", {"other": "on", "q": "<b>one", "age": 16, "city": "vancouver", "show": "places"})
         self.assertNotContains(page, "<b>one")
         self.assertEqual(page.context["picked"], ["“<b>one”", "Age 16", "Vancouver"])
-        self.assertContains(self.client.get("/", {"age": 16}), "Open to you at 16")
+        self.assertContains(self.client.get("/places/", {"age": 16}), "Open to you at 16")
 
     def test_six_places_first_then_the_rest(self):
         for number in range(8):
             make(f"Place {number}")
-        page = self.client.get("/", {"show": "places"})
+        page = self.client.get("/places/", {"show": "places"})
         self.assertContains(page, "Show 2 more places")
         self.assertContains(page, 'data-interest="" hidden', count=2)
-        page = self.client.get("/", {"show": "places", "all": "1"})
+        page = self.client.get("/places/", {"show": "places", "all": "1"})
         self.assertNotContains(page, "more places")
         self.assertNotContains(page, 'data-interest="" hidden')
 
     def test_saving_from_the_list(self):
         good = make("Good", min_age=14)
-        self.assertContains(self.client.get("/"), "Sign up to save Good")
+        self.assertContains(self.client.get("/places/"), "Sign up to save Good")
         self.student()
         make("Older", min_age=19)
-        page = self.client.get("/", {"picked": 1, "show": "places"})
+        page = self.client.get("/places/", {"picked": 1, "show": "places"})
         self.assertContains(page, 'aria-label="Save Good"')
         self.assertNotContains(page, "Save Older")
         url = f"/programs/{good.pk}/step/"
         reply = self.client.post(url, {"step": "saved", "next": page.context["here"]}, follow=True)
         self.assertContains(reply, "Take Good off my list")
         self.client.post(url, {"step": "applied"})
-        page = self.client.get("/", {"picked": 1})
+        page = self.client.get("/places/", {"picked": 1})
         self.assertNotContains(page, "Take Good off my list")
         self.assertContains(page, '<span class="saved">Applied</span>')
 
@@ -142,7 +142,7 @@ class PlacesPageTests(TestCase):
     def test_every_interest_has_a_place_and_a_picture(self):
         call_command("add_samples", verbosity=0)
         for interest in Interest.objects.exclude(pk__in=[self.arts.pk, self.food.pk]):
-            page = self.client.get("/", {"interest": interest.slug})
+            page = self.client.get("/places/", {"interest": interest.slug})
             self.assertTrue(page.context["programs"], interest.name)
             picture = render_to_string("programs/building.svg", {"slug": interest.slug})
             self.assertNotEqual(picture, render_to_string("programs/building.svg", {"slug": "nothing"}), interest.name)
@@ -150,14 +150,43 @@ class PlacesPageTests(TestCase):
     def test_says_when_a_pick_has_no_place_in_that_city(self):
         make("Paint").interests.add(self.arts)
         make("Cook", city="richmond").interests.add(self.food)
-        page = self.client.get("/", {"interest": ["arts", "food"], "city": "vancouver", "show": "places"})
+        page = self.client.get("/places/", {"interest": ["arts", "food"], "city": "vancouver", "show": "places"})
         self.assertContains(page, "Nothing for Food in Vancouver yet.")
-        page = self.client.get("/?" + page.context["anywhere"])
+        page = self.client.get("/places/?" + page.context["anywhere"])
         self.assertEqual({p.name for p in page.context["programs"]}, {"Paint", "Cook"})
         self.assertNotContains(page, "Nothing for")
 
     def test_outdoors_and_photo_samples_really_fit(self):
         call_command("add_samples", verbosity=0)
-        page = self.client.get("/", {"interest": ["outdoors", "photo"], "age": 14, "city": "vancouver"})
+        page = self.client.get("/places/", {"interest": ["outdoors", "photo"], "age": 14, "city": "vancouver"})
         self.assertEqual([p.name for p in page.context["programs"]][0], "Nature photo walk")
         self.assertEqual(page.context["missing"], [])
+
+
+class MagicHouseTests(TestCase):
+    def setUp(self):
+        call_command("add_samples", verbosity=0)
+
+    def test_every_interest_is_a_book_with_a_drawing(self):
+        page = self.client.get("/")
+        slugs = [book["slug"] for book in page.context["start"]["books"]]
+        self.assertEqual(sorted(slugs), sorted([*Interest.objects.values_list("slug", flat=True), "other"]))
+        for slug in slugs:
+            self.assertContains(page, f'<template data-art="{slug}">', count=1)
+
+    def test_picks_in_the_address_come_back(self):
+        page = self.client.get("/", {"interest": ["photo", "bad"], "age": 15, "city": "richmond"})
+        self.assertEqual(page.context["start"]["picked"], [])  # One made-up pick drops them all, as on the places page.
+        page = self.client.get("/", {"interest": ["photo", "music"], "other": "on", "q": "</script>chess", "age": 15})
+        self.assertEqual(sorted(page.context["start"]["picked"]), ["music", "other", "photo"])
+        self.assertContains(page, 'value="15"', count=1)
+        self.assertContains(page, "&lt;/script&gt;chess")
+        self.assertNotContains(page, "</script>chess")
+
+    def test_places_lead_back_to_the_library(self):
+        picks = {"interest": "photo", "age": 15, "house": 1, "show": "places"}
+        page = self.client.get("/places/", picks)
+        self.assertContains(page, 'href="/?interest=photo&amp;age=15&amp;house=1#library"')
+        self.assertTrue(all(p.min_age <= 15 for p in page.context["programs"]))
+        del picks["house"]
+        self.assertContains(self.client.get("/places/", picks), "Change my picks")

@@ -51,7 +51,7 @@
 {# Slide 2: the places that match. #}
 <section id="places" class="slide"{% if not on_places %} hidden{% endif %}>
   <div class="scene">
-  <p class="back"><a href="{% url 'program_list' %}{% if picks %}?{{ picks }}{% endif %}">Change my picks</a></p>
+  <p class="back">{% if from_house %}<a data-house href="{% url 'magic_house' %}?{{ picks }}#library">Back to the library</a>{% else %}<a href="{% url 'program_list' %}{% if picks %}?{{ picks }}{% endif %}">Change my picks</a>{% endif %}</p>
   <h1 tabindex="-1">{% if not programs %}No match yet{% elif filtered %}We found {{ programs|length }} place{{ programs|length|pluralize }} for you{% else %}Here are all {{ programs|length }} places{% endif %}</h1>
   {% if picked %}<ul class="picked" aria-label="Your picks">{% for pick in picked %}<li>{{ pick }}</li>{% endfor %}</ul>{% endif %}
   {% if missing %}<p class="missing">Nothing for {{ missing|join:" or " }}{% if in_city %} in {{ in_city }}{% endif %} yet.{% if anywhere %} <a href="{% url 'program_list' %}?{{ anywhere }}">Look anywhere</a>{% endif %}</p>{% endif %}
@@ -85,7 +85,7 @@
   {% if waiting %}<p class="more"><a class="button second" href="{{ here }}&amp;all=1">Show {{ waiting }} more place{{ waiting|pluralize }}</a></p>{% endif %}
   {% else %}
   <div class="empty">
-    <p>{% if typed %}We don't have anything for “{{ typed }}” yet. Try a different word, or tap another building.{% else %}Tap another building, or look anywhere instead of one city.{% endif %}</p>
+    <p>{% if typed %}We don't have anything for “{{ typed }}” yet. Try a different word, or {% if from_house %}pick another book{% else %}tap another building{% endif %}.{% else %}{% if from_house %}Pick another book{% else %}Tap another building{% endif %}, or look anywhere instead of one city.{% endif %}</p>
     <a class="button" href="{% url 'program_list' %}?show=places">See every place</a>
   </div>
   {% endif %}

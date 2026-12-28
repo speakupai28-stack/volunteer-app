@@ -7,7 +7,7 @@ from mylist.models import ListedPlace
 from mylist.views import too_young
 
 from .forms import FilterForm
-from .models import Program
+from .models import Interest, Program
 
 
 FIRST_SHOWN = 6  # The rest wait behind a button, so the page isn't overwhelming.
@@ -39,8 +39,8 @@ def picks_without_a_place(programs, interests, age, city):
     return [interest.name for interest in missing], bool(city and missing and others.exists())
 
 
-def program_list(request):
-    # A logged-in student starts with the picks from their profile.
+def starting_picks(request):
+    """The picks in the address. A logged-in student starts with the ones from their profile."""
     profile = getattr(request.user, "profile", None) if request.user.is_authenticated else None
     data = request.GET
     if profile and not data:
@@ -48,6 +48,24 @@ def program_list(request):
         data.setlist("interest", [interest.slug for interest in profile.interests.all()])
         data["city"] = profile.city
         data["age"] = str(min(profile.age, 19))
+    return data
+
+
+def magic_house(request):
+    """The front page: every interest is a book. Picks go on to program_list."""
+    form = FilterForm(starting_picks(request))
+    form.is_valid()
+    chosen = form.cleaned_data
+    books = [{"slug": interest.slug, "name": interest.name} for interest in Interest.objects.all()]
+    picked = [interest.slug for interest in chosen.get("interest") or []]
+    if chosen.get("other") and chosen.get("q"):
+        picked.append("other")
+    start = {"books": books + [{"slug": "other", "name": "Something else"}], "picked": picked}
+    return render(request, "programs/house.html", {"form": form, "start": start})
+
+
+def program_list(request):
+    data = starting_picks(request)
     form = FilterForm(data)
     form.is_valid()  # A filter that makes no sense is left out instead of causing an error.
     chosen = form.cleaned_data
@@ -118,6 +136,7 @@ def program_list(request):
             "here": f"{request.path}?{here.urlencode()}",
             "picks": picks.urlencode(),
             "on_places": request.GET.get("show") == "places",
+            "from_house": "house" in request.GET,
         },
     )
 

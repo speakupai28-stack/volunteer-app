@@ -123,7 +123,7 @@ if (pick) {
   });
 
   places.addEventListener("click", (event) => {
-    if (!event.target.closest(".back a") || event.metaKey || event.ctrlKey) return;
+    if (!event.target.closest(".back a:not([data-house])") || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     history.pushState(null, "", address());
     slideTo(pick);

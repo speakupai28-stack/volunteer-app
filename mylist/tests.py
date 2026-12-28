@@ -94,4 +94,4 @@ class MyListTests(TestCase):
         self.assertRedirects(self.client.post(f"/sign-up/?next={url}", details), url)
         self.client.logout()
         details["email"] = "jo2@example.com"
-        self.assertRedirects(self.client.post("/sign-up/?next=https://bad.example/", details), "/")
+        self.assertRedirects(self.client.post("/sign-up/?next=https://bad.example/", details), "/places/")

@@ -30,12 +30,12 @@ class AccountTests(TestCase):
         self.assertNotContains(page, "made-up\"")
 
     def test_sign_up_saves_details_logs_in_and_hides_the_password(self):
-        self.assertRedirects(self.join(), "/")
+        self.assertRedirects(self.join(), "/places/")
         user = User.objects.get()
         self.assertEqual((user.email, user.profile.city), ("sam@example.com", "richmond"))
         self.assertEqual(list(user.profile.interests.all()), [self.art])
         self.assertNotIn(PASSWORD, user.password)
-        self.assertContains(self.client.get("/"), "Sam")
+        self.assertContains(self.client.get("/places/"), "Sam")
 
     def test_under_13_cannot_join_and_nothing_is_saved(self):
         page = self.join(birth_year=self.year - 11)
@@ -58,15 +58,22 @@ class AccountTests(TestCase):
         self.client.post("/log-out/")
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertContains(self.client.post("/log-in/", {"username": "sam@example.com", "password": "nope"}), "don&#x27;t match")
-        self.assertRedirects(self.client.post("/log-in/", {"username": "SAM@example.com", "password": PASSWORD}), "/")
+        self.assertRedirects(self.client.post("/log-in/", {"username": "SAM@example.com", "password": PASSWORD}), "/places/")
 
     def test_town_starts_with_saved_picks_but_can_be_cleared(self):
         self.join()
         for name, age, city in [("Fits", 14, "richmond"), ("Too old", 18, "richmond"), ("Other city", 14, "vancouver")]:
             Program.objects.create(name=name, organization="O", summary="S", description="D", city=city,
                                    time_commitment="1h", min_age=age, status="listed", is_sample=True).interests.add(self.art)
-        self.assertEqual([p.name for p in self.client.get("/").context["programs"]], ["Fits"])
-        self.assertEqual(len(self.client.get("/?picked=1").context["programs"]), 3)
+        self.assertEqual([p.name for p in self.client.get("/places/").context["programs"]], ["Fits"])
+        self.assertEqual(len(self.client.get("/places/?picked=1").context["programs"]), 3)
+
+    def test_magic_house_starts_with_saved_picks(self):
+        self.join()
+        page = self.client.get("/")
+        self.assertEqual(page.context["start"]["picked"], ["arts"])
+        self.assertContains(page, 'name="picked" value="1"')  # Lets a student clear their picks.
+        self.assertEqual(self.client.get("/?picked=1").context["start"]["picked"], [])
 
     def test_account_pages_need_a_login_and_only_change_your_own(self):
         for url in ["/account/", "/account/delete/", "/account/password/"]:
@@ -111,4 +118,4 @@ class AccountTests(TestCase):
         student = User.objects.get(email="sam@example.com")
         for url in ["/admin/accounts/user/", "/admin/accounts/user/add/", f"/admin/accounts/user/{student.pk}/change/", "/admin/programs/program/add/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
-        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/places/").status_code, 200)

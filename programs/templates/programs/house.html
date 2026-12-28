@@ -1,0 +1,60 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find a place that takes you | Volunteer App</title>
+  <link rel="stylesheet" href="{% static 'programs/house.css' %}?v={% now "U" %}">
+  <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+  <script type="module" src="{% static 'programs/house.js' %}?v={% now "U" %}"></script>
+</head>
+<body>
+  {# Stays on screen if the 3D can't start, so students are never stuck. #}
+  <p id="wait">Opening the magic house. If nothing happens, <a href="{% url 'program_list' %}">use the simple version</a>.</p>
+  <header>
+    <h1>Find a place that takes you</h1>
+    <p id="hint" aria-live="polite"></p>
+    <nav id="links" aria-label="Other pages">
+      <a id="simple" href="{% url 'program_list' %}">Simple version</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'my_list' %}">My list</a>
+      <a href="{% url 'account' %}">My account</a>
+      {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a id="sign-up" href="{% url 'sign_up' %}">Sign up</a>
+      {% endif %}
+    </nav>
+    <div id="tools" hidden><button id="out" type="button" class="second">Go outside</button><button id="show" type="button" hidden></button></div>
+  </header>
+  <ul id="list" class="sr" aria-label="Books on the shelf" hidden></ul>
+  <section id="card" aria-live="polite" hidden>
+    <h2 id="name"></h2>
+    <p id="about"></p>
+    <label id="else" hidden>{{ form.q.label }} {{ form.q }}</label>
+  </section>
+  <div id="controls" role="group" aria-label="Lectern buttons" hidden><button id="back" type="button">Previous</button><button id="pick" type="button"></button><button id="home" type="button">Put back</button><button id="next" type="button">Next</button></div>
+  <button id="enter" type="button" hidden>Open the doors</button>
+
+  {# Age and city, then on to the real places. #}
+  <dialog id="ask" aria-labelledby="ask-title">
+    <form id="questions" method="get" action="{% url 'program_list' %}" autocomplete="off">
+      <input type="hidden" name="house" value="1">
+      {% if user.is_authenticated %}<input type="hidden" name="picked" value="1">{% endif %}
+      <h2 id="ask-title">Two quick questions</h2>
+      <p id="chosen"></p>
+      <fieldset><legend>{{ form.age.label }}</legend>
+        <div class="chips">{% for choice in form.age %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+      </fieldset>
+      <fieldset><legend>{{ form.city.label }}</legend>
+        <div class="chips">{% for choice in form.city %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+      </fieldset>
+      <div class="end"><button id="go">Show my places</button><button id="not-yet" type="button" class="second">Back to the books</button></div>
+    </form>
+  </dialog>
+  <div id="flash"></div>
+
+  {% for book in start.books %}<template data-art="{{ book.slug }}">{% include "programs/building.svg" with slug=book.slug %}</template>
+  {% endfor %}
+  {{ start|json_script:"start" }}
+</body>
+</html>

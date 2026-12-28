@@ -8,7 +8,7 @@ Helps students find volunteer programs that accept their age. **New here? Start 
 | Part | Status |
 |---|---|
 | Town, finding places, accounts, My list and My hours | Early version works on our own computers, with made-up programs |
-| **Magic house entrance** | Draft, not part of the website yet |
+| **Magic house entrance** | Connected as the front page in this copy (the `magic-house` branch), not in the main website yet |
 | Online for everyone | Not yet. See [Before this goes online](#before-this-goes-online) |
 
 ### New draft: the magic house
@@ -22,7 +22,9 @@ A possible new front page. Students press the doors of a big house and walk into
 
     open ~/volunteer-app/drafts/magic-house.html
 
-**Still to do:** connect the books to real picks ("Show my places" only shows a message for now), add the age and city questions, improve it for phones held sideways, and test it on a real phone and with students.
+**In this copy:** the magic house is the front page (`/`). Picked books, age and city lead to the normal places page (`/places/`), which also has the simple version with the town. The code is in `house.html`, `house.css` and `house.js`.
+
+**Still to do:** improve it for phones held sideways, test it on a real phone and with students, and keep our own copy of the 3D library (three.js) instead of loading it from unpkg.com.
 
 ## Start the website
     cd ~/volunteer-app
