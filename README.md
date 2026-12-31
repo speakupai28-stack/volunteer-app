@@ -24,6 +24,8 @@ A possible new front page. Students press the doors of a big house and walk into
 
 **In this copy:** the magic house is the front page (`/`). Picked books, age and city lead to the normal places page (`/places/`), which also has the simple version with the town. The code is in `house.html`, `house.css`, `house.js` (what things do) and `house-look.js` (how things look: surfaces, light and colour).
 
+**All the code on one page:** see [Rough landing page](rough-drafts/Rough%20landing%20page.md), the first of the [rough drafts](rough-drafts/README.md). Each section of the website will get one.
+
 **Still to do:** improve it for phones held sideways, test it on a real phone and with students, and keep our own copy of the 3D library (three.js) instead of loading it from unpkg.com.
 
 ## Start the website
