@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a place that takes you | Volunteer App</title>
   <link rel="stylesheet" href="{% static 'programs/house.css' %}?v={% now "U" %}">
-  <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+  <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/", "house-look": "{% static 'programs/house-look.js' %}?v={% now "U" %}"}}</script>
   <script type="module" src="{% static 'programs/house.js' %}?v={% now "U" %}"></script>
 </head>
 <body>
